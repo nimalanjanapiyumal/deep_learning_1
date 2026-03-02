@@ -6,44 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="f585b2ee-91dd-4b6f-82ec-29a45a4cf21b" name="Changes" comment="init">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DELIVERY_NOTES.md" beforeDir="false" afterPath="$PROJECT_DIR$/DELIVERY_NOTES.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/Makefile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/configs/default.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/configs/default.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/configs/small_demo.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/configs/small_demo.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dashboard/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/dashboard/app.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/synthetic_test/test_mixed.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/synthetic_test/test_mixed.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/synthetic_test/test_mobile.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/synthetic_test/test_mobile.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/synthetic_test/test_stable.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/synthetic_test/test_stable.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/synthetic_test/test_step.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/synthetic_test/test_step.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/synthetic_train/train_bursty_1.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/synthetic_train/train_bursty_1.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/synthetic_train/train_bursty_2.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/synthetic_train/train_bursty_2.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/synthetic_train/train_mixed_1.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/synthetic_train/train_mixed_1.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/synthetic_train/train_mobile_1.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/synthetic_train/train_mobile_1.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/synthetic_train/train_stable_1.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/synthetic_train/train_stable_1.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/synthetic_train/train_stable_2.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/synthetic_train/train_stable_2.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/synthetic_train/train_step_down.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/synthetic_train/train_step_down.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/traces/synthetic_train/train_step_up.csv" beforeDir="false" afterPath="$PROJECT_DIR$/data/traces/synthetic_train/train_step_up.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/ARCHITECTURE.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/ARCHITECTURE.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/PROJECT_OVERVIEW.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/PROJECT_OVERVIEW.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/PYCHARM_TO_UBUNTU_VM_WORKFLOW.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/PYCHARM_TO_UBUNTU_VM_WORKFLOW.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pyproject.toml" beforeDir="false" afterPath="$PROJECT_DIR$/pyproject.toml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/bootstrap_ubuntu_vm.sh" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/bootstrap_ubuntu_vm.sh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/create_sample_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/create_sample_data.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/evaluate_all.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/evaluate_all.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/run_demo.sh" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/run_demo.sh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/train_ppo.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/train_ppo.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/abr_rl/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/abr_rl/config.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/abr_rl/data/synthetic.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/abr_rl/data/synthetic.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/abr_rl/data/trace_loader.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/abr_rl/data/trace_loader.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/abr_rl/envs/abr_env.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/abr_rl/envs/abr_env.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/abr_rl/metrics/qoe.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/abr_rl/metrics/qoe.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/abr_rl/rl/ppo.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/abr_rl/rl/ppo.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/abr_rl/sim/abr_simulator.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/abr_rl/sim/abr_simulator.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/abr_rl/sim/video_profile.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/abr_rl/sim/video_profile.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/abr_rl/utils/plotting.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/abr_rl/utils/plotting.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -110,7 +72,15 @@
       <option name="project" value="LOCAL" />
       <updated>1772438131077</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="init">
+      <option name="closed" value="true" />
+      <created>1772441868772</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1772441868772</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
