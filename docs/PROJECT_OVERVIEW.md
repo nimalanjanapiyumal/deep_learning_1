@@ -1,52 +1,43 @@
 # Project Overview
 
-## Title
-Deep Reinforcement Learning based Adaptive Bitrate Selection for Multimedia Streaming over IP
+This project implements a **Deep Reinforcement Learning-based Adaptive Bitrate (ABR)** pipeline for multimedia streaming over IP. It is organized as a clean research repository so that the same codebase can be:
 
-## Project description
-The system develops and evaluates a Deep Reinforcement Learning based Adaptive Bitrate (ABR) controller that dynamically selects video quality levels under varying network conditions to maximize Quality of Experience (QoE).
+1. developed in **PyCharm**,
+2. version-controlled with **Git**,
+3. pushed to GitHub/GitLab,
+4. cloned on an **Ubuntu VM**, and
+5. executed for **training, evaluation, visualization, and network-emulation export**.
 
-## Objectives
-- Simulate realistic network variability through trace-driven playback and Ubuntu traffic control validation.
-- Train and test a DRL agent using a Gymnasium-style environment and PyTorch.
-- Benchmark against BOLA and FESTIVE style heuristics.
-- Visualize learning and playback performance with Streamlit.
+## Core subsystems
 
-## Four-layer architecture
-1. **Network emulator layer**  
-   Works with public traces and can be validated with `tc/netem`.
+### 1. Network emulator layer
+- `scripts/export_netem_profile.py`
+- `src/abr_rl/emulation/netem.py`
 
-2. **Video chunk simulator layer**  
-   Models chunk download, buffer evolution, rebuffering, and bitrate switching.
+This layer converts 1-second bandwidth traces into executable `tc/netem` shell scripts.
 
-3. **DRL agent layer**  
-   Uses PPO to learn bitrate decisions from state observations.
+### 2. Video chunk simulator
+- `src/abr_rl/sim/video_profile.py`
+- `src/abr_rl/sim/abr_simulator.py`
 
-4. **QoE evaluator layer**  
-   Measures average bitrate, rebuffering, switching cost, and total QoE.
+This layer simulates chunk downloads, playback buffering, rebuffering events, and content-driven chunk size variation.
 
-## Scope
-- Offline trace-driven training and evaluation
-- Support for synthetic traces and public trace repositories
-- Benchmarking against classical ABR baselines
-- Visualization of training and evaluation results
+### 3. DRL agent
+- `src/abr_rl/envs/abr_env.py`
+- `src/abr_rl/rl/ppo.py`
+- `src/abr_rl/rl/models.py`
 
-## Out of scope
-- Server-side video encoding pipelines
-- Multi-user congestion control coordination
-- Full production deployment in a live CDN stack
+This layer uses a PPO agent that observes throughput history, download times, current buffer, last bitrate, and next-segment size ladder.
 
-## Technology stack
-- Python 3.10+
-- PyTorch
-- Gymnasium-style environment interface
-- Matplotlib and pandas
-- Streamlit
-- Ubuntu traffic control tools for network emulation validation
+### 4. QoE evaluator
+- `src/abr_rl/metrics/qoe.py`
+- `scripts/evaluate_all.py`
 
-## Expected outputs
-- PPO training script
-- evaluation pipeline
-- baseline comparison results
-- interactive dashboard
-- reproducible repo that can be opened in PyCharm and cloned to Ubuntu
+This layer produces total QoE, bitrate, rebuffering, switch count, switch magnitude, throughput, and stall ratio.
+
+## Research strength of this version
+- multi-scenario training traces
+- true multi-trace episode sampling
+- session-level playback exports
+- dashboard-ready result files
+- Ubuntu-friendly deployment scripts

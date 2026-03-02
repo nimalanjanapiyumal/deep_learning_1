@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
 from typing import Dict, List
 
 import numpy as np
+import pandas as pd
 
 from abr_rl.metrics.qoe import QoEWeights, summarize_episode, step_reward
 from abr_rl.sim.video_profile import VideoProfile
@@ -13,11 +14,16 @@ from abr_rl.sim.video_profile import VideoProfile
 class DownloadRecord:
     segment_index: int
     bitrate_kbps: int
+    chunk_size_mb: float
+    segment_complexity: float
     download_time_s: float
     observed_throughput_mbps: float
     rebuffer_s: float
     buffer_after_s: float
     reward: float
+
+    def to_dict(self) -> dict[str, float | int]:
+        return asdict(self)
 
 
 @dataclass
@@ -44,6 +50,9 @@ class ABRSimulator:
         self.state = SimulationState()
         self.reset()
 
+    def set_trace(self, trace_mbps: np.ndarray) -> None:
+        self.trace_mbps = np.asarray(trace_mbps, dtype=np.float32)
+
     def reset(self) -> np.ndarray:
         self.state = SimulationState(
             segment_index=0,
@@ -61,7 +70,7 @@ class ABRSimulator:
 
     def _simulate_download(self, chunk_size_bytes: float) -> tuple[float, float]:
         remaining_bits = float(chunk_size_bytes) * 8.0
-        elapsed = 0.0
+        elapsed = self.profile.request_rtt_ms / 1000.0
 
         while remaining_bits > 1e-6:
             current_second = int(self.state.clock_s)
@@ -98,7 +107,9 @@ class ABRSimulator:
 
         action_index = int(np.clip(action_index, 0, len(self.profile.bitrate_kbps) - 1))
         bitrate_kbps = int(self.profile.bitrate_kbps[action_index])
-        chunk_size_bytes = float(self.profile.chunk_sizes_bytes[action_index])
+        chunk_sizes = self.profile.chunk_sizes_for_segment(self.state.segment_index)
+        chunk_size_bytes = float(chunk_sizes[action_index])
+        segment_complexity = float(self.profile.segment_complexity[self.state.segment_index])
 
         download_time_s, observed_mbps = self._simulate_download(chunk_size_bytes)
         rebuffer_s = self._apply_playback_during_download(download_time_s)
@@ -114,6 +125,8 @@ class ABRSimulator:
         record = DownloadRecord(
             segment_index=self.state.segment_index,
             bitrate_kbps=bitrate_kbps,
+            chunk_size_mb=float(chunk_size_bytes / 1_000_000.0),
+            segment_complexity=segment_complexity,
             download_time_s=float(download_time_s),
             observed_throughput_mbps=float(observed_mbps),
             rebuffer_s=float(rebuffer_s),
@@ -122,19 +135,18 @@ class ABRSimulator:
         )
         self.state.records.append(record)
 
-        self.state.throughput_history_mbps = (
-            self.state.throughput_history_mbps[1:] + [float(observed_mbps)]
-        )
-        self.state.download_history_s = (
-            self.state.download_history_s[1:] + [float(download_time_s)]
-        )
+        self.state.throughput_history_mbps = self.state.throughput_history_mbps[1:] + [float(observed_mbps)]
+        self.state.download_history_s = self.state.download_history_s[1:] + [float(download_time_s)]
 
         self.state.previous_bitrate_kbps = bitrate_kbps
         self.state.segment_index += 1
         self.state.done = self.state.segment_index >= self.profile.total_segments
 
         info = {
+            "segment_index": int(record.segment_index),
             "bitrate_kbps": bitrate_kbps,
+            "chunk_size_mb": float(record.chunk_size_mb),
+            "segment_complexity": segment_complexity,
             "download_time_s": float(download_time_s),
             "observed_throughput_mbps": float(observed_mbps),
             "rebuffer_s": float(rebuffer_s),
@@ -147,12 +159,19 @@ class ABRSimulator:
             chosen = [r.bitrate_kbps for r in self.state.records]
             rebuffers = [r.rebuffer_s for r in self.state.records]
             rewards = [r.reward for r in self.state.records]
-            info["episode_metrics"] = summarize_episode(chosen, rebuffers, rewards).to_dict()
+            throughputs = [r.observed_throughput_mbps for r in self.state.records]
+            info["episode_metrics"] = summarize_episode(
+                chosen_bitrates_kbps=chosen,
+                rebuffer_events_s=rebuffers,
+                rewards=rewards,
+                observed_throughputs_mbps=throughputs,
+                segment_duration_s=self.profile.segment_duration_s,
+            ).to_dict()
 
         return self.get_observation(), float(reward), self.state.done, info
 
     def get_observation(self) -> np.ndarray:
-        next_chunk_sizes_mb = self.profile.chunk_sizes_bytes / 1_000_000.0
+        next_chunk_sizes_mb = self.profile.chunk_sizes_for_segment(self.state.segment_index if not self.state.done else self.profile.total_segments - 1) / 1_000_000.0
         last_bitrate = 0.0 if self.state.previous_bitrate_kbps is None else self.state.previous_bitrate_kbps / max(self.profile.bitrate_kbps)
         remaining = (self.profile.total_segments - self.state.segment_index) / max(self.profile.total_segments, 1)
 
@@ -169,6 +188,10 @@ class ABRSimulator:
             ]
         )
         return obs.astype(np.float32)
+
+    def episode_dataframe(self) -> pd.DataFrame:
+        rows = [record.to_dict() for record in self.state.records]
+        return pd.DataFrame(rows)
 
     @property
     def observation_dim(self) -> int:

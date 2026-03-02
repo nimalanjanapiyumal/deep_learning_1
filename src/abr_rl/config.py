@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, asdict
 from pathlib import Path
-from typing import List
+from typing import Any, List
+
 import yaml
 
 
@@ -15,6 +16,10 @@ class VideoConfig:
     network_overhead: float
     bitrate_kbps: List[int]
     history_length: int = 8
+    request_rtt_ms: float = 80.0
+    content_profile: str = "mixed"
+    content_variability: float = 0.18
+    content_seed: int = 11
 
 
 @dataclass
@@ -38,17 +43,20 @@ class TrainingConfig:
     max_grad_norm: float = 0.5
     hidden_dim: int = 128
     checkpoint_every_updates: int = 5
+    trace_sampling: str = "random"
 
 
 @dataclass
 class DataConfig:
-    train_dir: str = "data/traces/synthetic_train"
-    eval_dir: str = "data/traces/synthetic_test"
+    train_dir: str = "data/traces/research/train"
+    val_dir: str = "data/traces/research/val"
+    eval_dir: str = "data/traces/research/test"
+    recursive: bool = True
 
 
 @dataclass
 class OutputConfig:
-    run_dir: str = "results/demo"
+    run_dir: str = "results/professional_demo"
 
 
 @dataclass
@@ -61,18 +69,30 @@ class ExperimentConfig:
     data: DataConfig
     output: OutputConfig
 
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+
+def _construct_dataclass(cls, raw: dict[str, Any] | None):
+    raw = raw or {}
+    allowed = {f.name for f in fields(cls)}
+    filtered = {k: v for k, v in raw.items() if k in allowed}
+    return cls(**filtered)
+
+
 
 def load_config(path: str | Path) -> ExperimentConfig:
     path = Path(path)
     with path.open("r", encoding="utf-8") as f:
-        raw = yaml.safe_load(f)
+        raw = yaml.safe_load(f) or {}
 
     return ExperimentConfig(
-        experiment_name=raw["experiment_name"],
+        experiment_name=str(raw.get("experiment_name", path.stem)),
         seed=int(raw.get("seed", 42)),
-        video=VideoConfig(**raw["video"]),
-        reward=RewardConfig(**raw["reward"]),
-        training=TrainingConfig(**raw["training"]),
-        data=DataConfig(**raw["data"]),
-        output=OutputConfig(**raw["output"]),
+        video=_construct_dataclass(VideoConfig, raw.get("video")),
+        reward=_construct_dataclass(RewardConfig, raw.get("reward")),
+        training=_construct_dataclass(TrainingConfig, raw.get("training")),
+        data=_construct_dataclass(DataConfig, raw.get("data")),
+        output=_construct_dataclass(OutputConfig, raw.get("output")),
     )

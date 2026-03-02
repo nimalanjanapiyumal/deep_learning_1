@@ -17,11 +17,12 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python -m pip install -e .
 
-echo "[4/4] Generating sample data"
+echo "[4/4] Generating datasets"
 python scripts/create_sample_data.py
 
 echo "Ubuntu VM bootstrap complete."
 echo "Next steps:"
 echo "  source .venv/bin/activate"
-echo "  python scripts/train_ppo.py --config configs/small_demo.yaml"
-echo "  python scripts/evaluate_all.py --config configs/small_demo.yaml"
+echo "  python scripts/train_ppo.py --config configs/professional_demo.yaml"
+echo "  python scripts/evaluate_all.py --config configs/professional_demo.yaml"
+echo "  streamlit run dashboard/app.py"

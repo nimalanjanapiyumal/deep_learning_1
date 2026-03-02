@@ -1,28 +1,21 @@
 # Delivery Notes
 
-This repository is packaged for the exact workflow requested:
+This improved delivery focuses on the user feedback that the first development should be stronger and that the project should ship with better data support and a more professional GUI.
 
-- open in PyCharm,
-- use git commit/push locally,
-- git clone on Ubuntu VM,
-- create virtual environment,
-- run training, evaluation, and dashboard.
+## Included improvements
+- professional Streamlit dashboard
+- richer synthetic research dataset
+- session-level benchmarking exports
+- fixed multi-trace PPO training behavior
+- variable-size chunk simulator
+- tc/netem replay exporter
+- stronger configs for PyCharm and Ubuntu VM use
 
-## Main entry points
-- `scripts/create_sample_data.py`
-- `scripts/train_ppo.py`
-- `scripts/evaluate_all.py`
-- `dashboard/app.py`
-
-## What is already complete
-- complete repo structure
-- DRL PPO implementation in PyTorch
-- Gymnasium-style ABR environment
-- BOLA-inspired, FESTIVE-inspired, and rate-based baselines
-- synthetic traces
-- example results in `results/demo`
-- Ubuntu bootstrap script
-- Git/PyCharm/Ubuntu workflow guide
-
-## Recommended next step
-Push this folder to your Git remote, then clone the same repository on the Ubuntu VM and continue experiments there.
+## Recommended starting point
+Use:
+```bash
+python scripts/create_sample_data.py
+python scripts/train_ppo.py --config configs/professional_demo.yaml
+python scripts/evaluate_all.py --config configs/professional_demo.yaml
+streamlit run dashboard/app.py
+```

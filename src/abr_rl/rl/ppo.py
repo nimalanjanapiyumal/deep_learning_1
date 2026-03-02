@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from dataclasses import asdict
 from pathlib import Path
 from typing import Callable, Dict, List
 
@@ -148,9 +147,12 @@ class PPOTrainer:
         checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
         env = self.env_fn()
-        obs, _ = env.reset()
+        obs, reset_info = env.reset()
         episode_reward = 0.0
         completed_episode_rewards: List[float] = []
+        completed_episode_qoe: List[float] = []
+        completed_episode_rebuffer: List[float] = []
+        completed_episode_bitrate: List[float] = []
         total_steps = 0
         update_idx = 0
 
@@ -168,21 +170,28 @@ class PPOTrainer:
 
                 if terminal:
                     completed_episode_rewards.append(float(episode_reward))
+                    if "episode_metrics" in info:
+                        metrics = info["episode_metrics"]
+                        completed_episode_qoe.append(float(metrics.get("total_qoe", 0.0)))
+                        completed_episode_rebuffer.append(float(metrics.get("total_rebuffer_s", 0.0)))
+                        completed_episode_bitrate.append(float(metrics.get("average_bitrate_mbps", 0.0)))
                     episode_reward = 0.0
-                    obs, _ = env.reset()
+                    obs, reset_info = env.reset()
 
             update_idx += 1
             metrics = self._update(obs, update_idx=update_idx)
             metrics["total_steps"] = total_steps
             metrics["episodes_finished"] = len(completed_episode_rewards)
-            metrics["episode_reward_mean"] = (
-                float(np.mean(completed_episode_rewards[-10:])) if completed_episode_rewards else 0.0
-            )
+            metrics["episode_reward_mean"] = float(np.mean(completed_episode_rewards[-10:])) if completed_episode_rewards else 0.0
+            metrics["train_qoe_mean_last10"] = float(np.mean(completed_episode_qoe[-10:])) if completed_episode_qoe else 0.0
+            metrics["train_rebuffer_mean_last10"] = float(np.mean(completed_episode_rebuffer[-10:])) if completed_episode_rebuffer else 0.0
+            metrics["train_bitrate_mean_last10"] = float(np.mean(completed_episode_bitrate[-10:])) if completed_episode_bitrate else 0.0
             self.history.append(metrics)
 
             print(
                 f"Update {update_idx}: steps={total_steps}, "
                 f"episode_reward_mean={metrics['episode_reward_mean']:.3f}, "
+                f"train_qoe_mean_last10={metrics['train_qoe_mean_last10']:.3f}, "
                 f"policy_loss={metrics['policy_loss']:.4f}, "
                 f"value_loss={metrics['value_loss']:.4f}",
                 flush=True,
@@ -193,7 +202,7 @@ class PPOTrainer:
                 torch.save(
                     {
                         "model_state_dict": self.model.state_dict(),
-                        "config": self.cfg.__dict__,
+                        "config": self.cfg.to_dict(),
                         "history": self.history,
                     },
                     checkpoint_path,
@@ -207,6 +216,7 @@ class PPOTrainer:
         return final_path, history_df
 
 
+
 def load_model(model_path: str | Path, obs_dim: int, action_dim: int, hidden_dim: int, device: torch.device | None = None) -> ActorCritic:
     device = device or torch.device("cpu")
     model = ActorCritic(obs_dim=obs_dim, action_dim=action_dim, hidden_dim=hidden_dim).to(device)
@@ -214,6 +224,7 @@ def load_model(model_path: str | Path, obs_dim: int, action_dim: int, hidden_dim
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()
     return model
+
 
 
 def ppo_action(model: ActorCritic, obs: np.ndarray, device: torch.device | None = None) -> int:

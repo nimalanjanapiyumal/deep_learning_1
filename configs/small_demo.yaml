@@ -9,6 +9,10 @@ video:
   network_overhead: 1.05
   bitrate_kbps: [300, 750, 1200, 1850, 2850, 4300]
   history_length: 8
+  request_rtt_ms: 80.0
+  content_profile: mixed
+  content_variability: 0.16
+  content_seed: 11
 
 reward:
   rebuffer_penalty: 4.3
@@ -28,10 +32,13 @@ training:
   max_grad_norm: 0.5
   hidden_dim: 128
   checkpoint_every_updates: 2
+  trace_sampling: round_robin
 
 data:
   train_dir: data/traces/synthetic_train
+  val_dir: data/traces/synthetic_test
   eval_dir: data/traces/synthetic_test
+  recursive: false
 
 output:
   run_dir: results/demo
